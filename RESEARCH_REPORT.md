@@ -1,10 +1,14 @@
 # Does local pheromone guidance improve food delivery?
 
-**Preliminary evidence from the quick suite** · [Methods and setup](README.md) · [Individual runs](assets/quick/raw/runs.csv) · [Paired contrasts](assets/quick/summary/paired.csv)
+**Full held-out evaluation and archived quick-suite evidence** · [Methods and setup](README.md) · [Individual runs](assets/quick/raw/runs.csv) · [Paired contrasts](assets/quick/summary/paired.csv)
 
-In five paired runs of 10,000 steps on the original obstacle map, probabilistic search delivered **74.4** food units per run, random walk **37.6** and greedy search **4.2**. Probabilistic search won all five comparisons with random walk. The result is promising on this map. The small seed count, a different outcome in the maze and finite food stocks limit generalization. **The full evaluation has not been run.**
+In 30 held-out paired runs of 10,000 steps on the original obstacle map, probabilistic search delivered **76.13** food units per run, random walk **43.20** and greedy search **8.60**. Probabilistic search improved mean delivery by **76.23%**, winning 29 comparisons, tying one and losing none. The full suite includes 255 unique simulations; all recorded food balances were conserved. This supports improved food delivery on the tested obstacle map, not universal superiority.
 
-![Seed-level outcomes, means and intervals](assets/quick/figures/01_comparison.png)
+[Full runs](assets/full/raw/runs.csv) · [Full paired contrasts](assets/full/summary/paired.csv) · [Full statistics](assets/full/summary/statistics.csv) · [Full time-series summaries](assets/full/summary/curves.csv)
+
+The following quick-suite figure is retained as historical preliminary evidence.
+
+![Quick-suite seed-level outcomes, means and intervals](assets/quick/figures/01_comparison.png)
 
 ## Study design
 
@@ -12,7 +16,7 @@ SwarmLab is a research-inspired simulation of decentralized ant foraging. It exp
 
 The primary outcome is cumulative units **delivered to the nest by the final step**. A colony run is the experimental unit. Ants within a colony share stock and trails and cannot be treated as independent replicates. Strategy comparisons use matching seeds, resources, maps, colony sizes and time budgets. Once decisions diverge, the strategies may consume random draws differently. The study evaluates the existing algorithms without changing their parameters based on these results.
 
-| Study | Quick mode, executed | Full mode, planned | Conditions |
+| Study | Quick mode, executed | Full mode, executed | Conditions |
 | --- | --- | --- | --- |
 | Algorithm comparison | 101–105, 10,000 steps | 1001–1030, 10,000 steps | All strategies, original map, 100 ants |
 | Population | 101–102, 3,000 steps | 1001–1005, 10,000 steps | All strategies, original map, 25, 50, 100, 200 and 500 ants |
@@ -59,7 +63,7 @@ For every metric the summary records valid count, total runs, mean, median, samp
 
 For paired comparisons define $\Delta_s=Y_{s,\mathrm{strategy}}-Y_{s,\mathrm{random}}$. Resample these differences with replacement 10,000 times using NumPy seed 75319. The 2.5th and 97.5th percentiles of the resampled means give the paired bootstrap interval. Relative improvement is $100\bar{\Delta}/\bar{Y}_{\mathrm{random}}$, left blank for a zero baseline. The standardized paired effect $d_z=\bar{\Delta}/s_\Delta$ is blank for zero or undefined SD. The exact two-sided sign test uses wins and losses, excluding ties. Its p-values are unadjusted exploratory diagnostics.
 
-## Primary results
+## Preliminary primary results (quick suite)
 
 | Seed | Random | Greedy | Probabilistic | Greedy minus random | Probabilistic minus random |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -80,7 +84,7 @@ For paired comparisons define $\Delta_s=Y_{s,\mathrm{strategy}}-Y_{s,\mathrm{ran
 | Greedy | −33.4 | −39.8 to −27.4 | −88.8% | −4.07 | 0 / 0 / 5 |
 | Probabilistic | +36.8 | +32.0 to +41.6 | +97.9% | +5.73 | 5 / 0 / 0 |
 
-The intervals summarize the observed pairs. With only five differences all of the same sign, percentile resampling cannot produce the opposite sign. The exact two-sided sign test gives **p = 0.0625** for each contrast, the smallest attainable two-sided value with five non-tied pairs. Neither clears a 5% threshold on that test. The sign test measures consistency of direction, while the bootstrap estimates uncertainty in the average magnitude under resampling of these five observations. Neither tells us how often a rare, high-yield recruitment event would arise on an unseen map. The large standardized effects are sensitive to the small sample SD. A 30-seed evaluation is needed before relying on these estimates.
+The intervals summarize the observed pairs. With only five differences all of the same sign, percentile resampling cannot produce the opposite sign. The exact two-sided sign test gives **p = 0.0625** for each contrast, the smallest attainable two-sided value with five non-tied pairs. Neither clears a 5% threshold on that test. The sign test measures consistency of direction, while the bootstrap estimates uncertainty in the average magnitude under resampling of these five observations. Neither tells us how often a rare, high-yield recruitment event would arise on an unseen map. The large standardized effects are sensitive to the small sample SD. The independent 30-seed evaluation is reported below.
 
 ![Cumulative deliveries](assets/quick/figures/02_cumulative.png)
 
@@ -98,7 +102,7 @@ Greedy final peaks ranged from about $7.9\times10^{-43}$ to $1.0\times10^{-40}$.
 
 ![End-of-run path diagnostics](assets/quick/figures/10_stagnation.png)
 
-## Secondary experiments
+## Preliminary secondary experiments (quick suite)
 
 Each point below is based on just **two seeds and 3,000 steps**. The tables and figures are exploratory. No parameter was selected for final evaluation from these observations.
 
@@ -147,13 +151,60 @@ On the maze, greedy's mean of 45 hides extreme variation. On seed 101 the colony
 
 ![Environment](assets/quick/figures/08_environment.png)
 
+## Full held-out evaluation
+
+The uploaded full-run CSV contains 255 unique case IDs, all with 10,000 steps, representing 311,250,000 ant turns. Delivered, remaining and in-transit food sum to the initial stock of 200 in every record. The primary comparison includes exactly 30 matched seeds (1001–1030) per strategy. The means, paired win counts and sign-test result below were independently recomputed from the run records; bootstrap intervals are taken from the exported paired summary.
+
+| Strategy | Mean deliveries | Median | Sample SD | 95% t interval | Mean completed-trip moves |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Random | 43.20 | 44.5 | 7.15 | 40.53–45.87 | 4,133.54 |
+| Greedy | 8.60 | 2.0 | 14.58 | 3.16–14.04 | 766.37 |
+| Probabilistic | 76.13 | 72.0 | 15.36 | 70.40–81.87 | 3,601.22 |
+
+| Compared with random | Mean difference | Paired bootstrap 95% interval | Relative change | Wins / ties / losses | Exact two-sided sign p |
+| --- | ---: | --- | ---: | --- | ---: |
+| Greedy | −34.60 | −39.73 to −28.70 | −80.09% | 2 / 0 / 28 | 8.68 × 10⁻⁷ |
+| Probabilistic | +32.93 | +26.80 to +39.63 | +76.23% | 29 / 1 / 0 | 3.73 × 10⁻⁹ |
+
+The held-out comparison confirms the direction of the quick-suite result without preserving its larger 97.9% effect estimate. Greedy still showed strong clustering (7.13 occupied cells on average) and repetition (96.68% of currently stored path entries), but won two comparisons. These diagnostics support, rather than prove, the stagnation mechanism.
+
+### Full secondary experiments
+
+Each secondary condition uses five seeds. The environment and population panels share a subset of primary evaluation cases; sensitivity seeds remain separate.
+
+| Environment | Random | Greedy | Probabilistic | Probabilistic relative change |
+| --- | ---: | ---: | ---: | ---: |
+| Open | 43.8 | 3.8 | 82.4 | +88.13% |
+| Original obstacles | 41.8 | 8.8 | 73.0 | +74.64% |
+| Maze | 16.2 | 1.0 | 22.0 | +35.80% |
+
+The maze paired bootstrap interval is −1.6 to +13.4 deliveries, so a reliable maze benefit is not established.
+
+| Ants | Random | Greedy | Probabilistic |
+| ---: | ---: | ---: | ---: |
+| 25 | 11.6 | 3.2 | 12.2 |
+| 50 | 19.4 | 1.8 | 32.8 |
+| 100 | 41.8 | 8.8 | 73.0 |
+| 200 | 89.2 | 18.2 | 151.2 |
+| 500 | 177.4 | 80.4 | 200.0 |
+
+All five 500-ant probabilistic runs reached the 200-unit delivery ceiling. The resulting saturation prevents an unrestricted scalability conclusion.
+
+| Factor | Tested levels | Mean deliveries in order |
+| --- | --- | --- |
+| Alpha | 0, 0.5, 1, 2, 5 | 45.0, 63.8, 62.8, 55.4, 27.0 |
+| Evaporation | 0.001, 0.01, 0.05, 0.1 | 96.6, 62.8, 47.2, 43.6 |
+| Diffusion | 0, 0.05, 0.1, 0.2 | 35.0, 82.0, 62.8, 82.8 |
+
+These are exploratory sensitivity estimates, not a validated optimum. No settings are changed in the primary comparison. The full CSV exports are linked at the top of this report; the quick-suite plots above remain explicitly preliminary.
+
 ## Validity limits
 
 1. A scalar field carries no explicit food direction, remaining quantity or distance. A depleted source can leave an attractive residual signal.
 2. Exact path retracing reinforces repeated cells and makes successful trip duration dependent on exploration history. The short greedy trip average reflects a small selected set of completed trips.
 3. ID order favours earlier ants competing for a last unit. The same rule applies to every strategy.
 4. Only one layout represents each map class. Shared seeds help pairing within a condition. Reusing them across panels does not add independent replicates.
-5. There is no adjustment for multiple exploratory comparisons. Report uncertainty, run the held-out protocol and test more layouts before generalizing.
+5. There is no adjustment for multiple exploratory comparisons. Report uncertainty and test more layouts before generalizing; the held-out seed protocol is now complete.
 
 ## Reproduce and audit
 
@@ -165,13 +216,13 @@ After [installing the dependencies](README.md), run these commands from the repo
 ".venv\Scripts\python.exe" -m experiments --mode full --dry-run
 ```
 
-The archived [quick snapshot](assets/quick/) is a reference dataset. On a fresh clone, the quick command runs the simulations and writes local checkpoints under `results/quick/`. Repeat that command with the same configuration to regenerate all CSVs and plots from the checkpoints. They are deliberately separate from the archived data. Use one writer per directory. For independent timing or a clean replay, append `--output results\quick-replay` using an unused directory. To launch the larger held-out suite explicitly, run
+The archived [quick snapshot](assets/quick/) is a reference dataset. On a fresh clone, the quick command runs the simulations and writes local checkpoints under `results/quick/`. Repeat that command with the same configuration to regenerate all CSVs and plots from the checkpoints. They are deliberately separate from the archived data. Use one writer per directory. For independent timing or a clean replay, append `--output results\quick-replay` using an unused directory. To reproduce the larger held-out suite explicitly, run
 
 ```cmd
 ".venv\Scripts\python.exe" -m experiments --mode full --workers 4
 ```
 
-The quick simulation phase took **83.57 seconds** using four spawned workers for 43.35 million ant turns. Plotting and analysis are additional. The full plan has 255 unique simulations and 311.25 million ant turns. Weighting measured seconds per step by strategy and colony size gives about 2,354 aggregate engine seconds, or **roughly 10 minutes with four workers** at similar load. This is a projection. Hardware, scheduling, late-stage depletion and unequal worker loads can change it.
+The quick simulation phase took **83.57 seconds** using four spawned workers for 43.35 million ant turns. Plotting and analysis are additional. The completed full suite has 255 unique simulations and 311.25 million ant turns. Weighting measured seconds per step by strategy and colony size gives about 2,354 aggregate engine seconds, or roughly 10 minutes with four workers at similar load. This was a pre-run projection, not measured full wall-clock time. Hardware, scheduling, late-stage depletion and unequal worker loads can change it.
 
 ### Generated artifacts and verification
 

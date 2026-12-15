@@ -1,10 +1,10 @@
 # SwarmLab interview preparation
 
-Use the short version to introduce the project. For a technical discussion, pick one result, explain how you measured it, and name an observation that could change your interpretation. The [report](RESEARCH_REPORT.md) and [run table](assets/quick/raw/runs.csv) contain the evidence.
+Use the short version to introduce the project. For a technical discussion, pick one result, explain how you measured it, and name an observation that could change your interpretation. The [report](RESEARCH_REPORT.md) and [run table](assets/full/raw/runs.csv) contain the evidence.
 
 ## 30 seconds
 
-I built a Python simulation to study when local information helps a colony find food. I kept movement and food handling fixed and changed how ants choose their next cell. On five shared seeds, probabilistic search delivered 74.4 units on average, compared with 37.6 for random walk. Greedy search often stalled. I used path diagnostics, a live Pygame viewer and reproducible experiments to investigate why. The maze results showed how much that conclusion depends on the environment.
+I built a Python simulation to study when local information helps a colony find food. I kept movement and food handling fixed and changed how ants choose their next cell. On 30 held-out shared seeds, probabilistic search delivered 76.13 units on average, compared with 43.20 for random walk (76.2% improvement). Greedy search often stalled. I used path diagnostics, a live Pygame viewer and reproducible experiments to investigate why. The maze results showed how much that conclusion depends on the environment.
 
 ## Two minutes
 
@@ -14,9 +14,9 @@ I built a discrete grid simulation. Each ant searches among legal neighbours, co
 
 I compared uniform random movement, a greedy strategy with occasional exploration and a probability distribution based on local concentration. The same engine powers the Pygame dashboard and headless worker processes. Each case has a seed and an atomic checkpoint so I can reproduce outcomes and resume interrupted batches.
 
-The quick comparison used 100 ants and 10,000 steps per run. Probabilistic search delivered more than random walk in five out of five matched pairs, with a mean difference of 36.8 units. Greedy colonies averaged just 4.2 deliveries. By the final step, 100 greedy ants occupied only six cells on average. Ranking tiny signals still creates strong preferences, so ants can oscillate around a local peak.
+The full comparison used 100 ants and 10,000 steps per run. Probabilistic search won 29 of 30 matched pairs and tied one, with a mean difference of 32.93 units. Greedy colonies averaged 8.60 deliveries. By the final step, 100 greedy ants occupied about seven cells on average. Ranking tiny signals still creates strong preferences, so ants can oscillate around a local peak.
 
-I would be careful about generalizing. Five paired observations give a two-sided sign-test p-value of 0.0625 even with unanimous direction. In one maze, greedy delivered 89 units on one seed and one on the other. My next step would be the reserved 30-seed comparison, followed by testing additional layouts before making broader claims.
+The full sign-test p-value is 3.73 × 10⁻⁹, excluding the tie. I would still be careful about generalizing: the full five-seed maze comparison has a paired bootstrap interval crossing zero. My next step would be testing additional layouts and resource budgets.
 
 ## Derive the model on a whiteboard
 
@@ -42,7 +42,7 @@ An interior cell needs $1-4D\ge0$, so $D\le0.25$. The coefficients sum to one. I
 
 ### 3. From runs to evidence
 
-Let $Y_s$ be units delivered in a run with seed $s$. For a paired comparison compute $\Delta_s=Y_{s,\mathrm{prob}}-Y_{s,\mathrm{random}}$. In seed order 101–105 these are 40, 44, 30, 40, 30. Their sum is 184, giving a mean difference of 36.8. Relative improvement is $100(36.8/37.6)=97.87\%$. This is a ratio of means. A zero baseline leaves the percentage undefined.
+Let $Y_s$ be units delivered in a run with seed $s$. For a paired comparison compute $\Delta_s=Y_{s,\mathrm{prob}}-Y_{s,\mathrm{random}}$. In the preliminary seed order 101–105 these are 40, 44, 30, 40, 30. Their sum is 184, giving a mean difference of 36.8. Relative improvement is $100(36.8/37.6)=97.87\%$. This is a ratio of means. For the full held-out comparison the corresponding calculation is 100(32.9333/43.2) = 76.23%. A zero baseline leaves the percentage undefined.
 
 For each metric, sample SD uses $n-1$ in the denominator. The 95% mean interval is $\bar x\pm t_{0.975,n-1}s/\sqrt n$. The paired bootstrap draws $n$ whole differences with replacement, computes their mean, repeats 10,000 times and uses the 2.5th and 97.5th percentiles. The standardized paired effect $d_z=\bar\Delta/s_\Delta$ is undefined for zero SD. For a two-sided sign test with five non-tied pairs, the probability of all signs agreeing under equal chances is $2(1/2)^5=0.0625$.
 
@@ -132,13 +132,13 @@ Path clearing can take linear time in that path's length. Its cost amortizes ove
 19. **How does resume avoid double-counting?** The plan maps each unique case to its study memberships. The manifest checks the plan and simulation fingerprint. A completed case supplies one observation per applicable study.
 20. **Why pair by seed?** It controls the initial random stream and enables a within-seed difference. After choices diverge, the strategies consume draws differently.
 21. **Why not count each ant as a replicate?** Ants share resources and chemical signals. Treating them as independent would inflate sample size and understate uncertainty.
-22. **Why can a bootstrap interval exclude zero while the sign test exceeds 0.05?** All five differences are positive, so resampling the observed differences cannot create a negative mean. The exact sign test has only 32 possible sign sequences and uses direction alone.
+22. **Why did the preliminary bootstrap interval exclude zero while its sign test exceeded 0.05?** All five differences are positive, so resampling the observed differences cannot create a negative mean. The exact sign test has only 32 possible sign sequences and uses direction alone.
 23. **Why is greedy's short trip average misleading?** Only completed trips enter the denominator. A strategy can complete a few short journeys and leave most searches unfinished. Check total delivery and censoring alongside duration.
 24. **What result most challenged your interpretation?** Greedy delivered 89 units on maze seed 101 and only one on seed 102. Both ended on eight occupied cells. Final clustering cannot reconstruct earlier recruitment.
-25. **What would you test next?** Freeze the current parameters, run the held-out seeds, then replicate across map layouts. Vary stock separately from ant count to identify saturation. At 500 ants the present stock caps delivery at 0.4 units per ant.
+25. **What would you test next?** The held-out evaluation is complete. Freeze the current parameters and replicate across additional map layouts. Vary stock separately from ant count to identify saturation. At 500 ants the present stock caps delivery at 0.4 units per ant.
 
 ## Three résumé bullets
 
-- Built a Python and NumPy simulation comparing three decentralized foraging rules on a 100 × 100 grid, with an interactive Pygame dashboard and reproducible headless execution.
-- Implemented a resumable multiprocessing workflow covering 87 distinct quick-mode simulations and 43.35 million ant turns, exporting five CSV datasets and ten research figures.
-- Analyzed five paired seeds using 10,000 bootstrap resamples, measuring 74.4 versus 37.6 mean deliveries for probabilistic and random search on the original map and documenting sensitivity to layout.
+- Developed a decentralized multi-agent simulation comparing three stochastic foraging strategies on a 100 × 100 grid, implementing vectorized pheromone diffusion, evaporation and an interactive Pygame dashboard.
+- Engineered a reproducible multiprocessing experiment pipeline spanning 255 simulations and 311.25 million ant turns, with resumable checkpoints and 116 passing automated tests.
+- Measured 76.2% higher mean food delivery than random walk across 30 held-out paired seeds on the tested obstacle map (29 wins, one tie), using bootstrap intervals and exact sign tests.

@@ -2,7 +2,7 @@
 
 **When does following a pheromone trail help a colony find food, and when does it trap the ants?** SwarmLab uses a seeded Python simulation to compare three local search rules. The interactive viewer and headless experiments share one engine.
 
-[Research report](RESEARCH_REPORT.md) · [Run data](assets/quick/raw/runs.csv) · [Paired comparisons](assets/quick/summary/paired.csv) · [Interview guide](INTERVIEW_PREP.md)
+[Research report](RESEARCH_REPORT.md) · [Run data](assets/full/raw/runs.csv) · [Paired comparisons](assets/full/summary/paired.csv) · [Interview guide](INTERVIEW_PREP.md)
 
 ![Time-lapse of ants exploring, finding food, depositing pheromones and delivering food to the nest](assets/foraging.gif)
 
@@ -14,19 +14,25 @@
 
 ## What the experiment found
 
-In five preliminary paired runs on the original obstacle map, **probabilistic search delivered more food than random walk on all five seeds**. Greedy search made its last delivery by step 2,000 in every run, despite plentiful food remaining.
+Across 30 held-out paired runs on the original obstacle map, **probabilistic search delivered 76.2% more food than random walk on average**, winning 29 pairs and tying one.
 
 | Search rule | Mean deliveries | Sample SD | Mean difference vs. random | Final occupied cells, mean |
 | --- | ---: | ---: | ---: | ---: |
-| Random walk | 37.6 | 6.66 | — | 99.4 |
-| Greedy | 4.2 | 2.49 | −33.4 | 6.0 |
-| Probabilistic | 74.4 | 7.16 | +36.8 | 96.0 |
+| Random walk | 43.20 | 7.15 | — | 99.27 |
+| Greedy | 8.60 | 14.58 | −34.60 | 7.13 |
+| Probabilistic | 76.13 | 15.36 | +32.93 | 96.80 |
 
-| Delivery over time | Path repetition and clustering |
+Each run used 100 ants, 200 food units and 10,000 steps. Seeds 1001–1030 were shared across strategies. For probabilistic minus random, the paired bootstrap 95% interval was **+26.80 to +39.63**; the exact two-sided sign test gave **p = 3.73 × 10⁻⁹**, excluding the one tie.
+
+The full suite comprises **255 unique simulations and 311.25 million ant turns**. All recorded food balances were conserved. Results are specific to the tested layouts and settings; the five-seed maze comparison was less conclusive.
+
+[Full run data](assets/full/raw/runs.csv) · [Full statistics](assets/full/summary/statistics.csv) · [Full paired contrasts](assets/full/summary/paired.csv) · [Full time-series summaries](assets/full/summary/curves.csv)
+
+| Preliminary delivery curves | Preliminary path repetition and clustering |
 | --- | --- |
-| ![Cumulative delivery curves](assets/quick/figures/02_cumulative.png) | ![Final path and occupancy diagnostics](assets/quick/figures/10_stagnation.png) |
+| ![Quick-suite cumulative delivery curves](assets/quick/figures/02_cumulative.png) | ![Quick-suite final path and occupancy diagnostics](assets/quick/figures/10_stagnation.png) |
 
-Each run used 100 ants, 200 food units and 10,000 steps. Seeds 101–105 were shared across strategies. For probabilistic minus random, the paired bootstrap 95% interval was **+32.0 to +41.6**. With only five pairs, the two-sided sign test gave **p = 0.0625**. The separate two-seed maze comparison produced a tie between probabilistic and random. The 30-seed full comparison remains pending.
+The archived five-seed quick experiment showed a 97.9% improvement; the independent 30-seed result above is the primary finding.
 
 ## Run locally
 
@@ -108,7 +114,7 @@ python -m experiments --mode full --dry-run
 
 Quick mode runs 87 distinct cases covering strategy, population, environment, one-factor sweeps and a 3 × 3 interaction grid. It uses separate sensitivity seeds. **Repeat the quick command** to resume or regenerate summaries and plots from matching checkpoints in `results/quick/`. Use `--output results/replay` with a fresh destination for an independent run. The [archived snapshot](assets/quick/) remains separate. The [readiness report](PHASE6.md) includes ranked follow-up experiments.
 
-Launch the 255-case full design explicitly when ready. Budget roughly 10 minutes on four workers at the measured quick-run rates, plus analysis. This is an estimate.
+The 255-case full design has been executed; reproduce it explicitly with the command below. Runtime depends on hardware and worker load.
 
 ```cmd
 python -m experiments --mode full --workers 4
@@ -135,7 +141,7 @@ All 116 tests passed with this workaround. CMD chooses a temporary suffix. Pytes
 
 ## Limits and next questions
 
-SwarmLab is a research-inspired model of decentralized foraging. Scalar trails have no direction, fixed ant order resolves pickup ties, and exact returns reinforce loops. Completed-trip averages omit unfinished trips. Finite food caps throughput. Next steps are to test the held-out seeds, repeat across more layouts and separate resource saturation from population effects.
+SwarmLab is a research-inspired model of decentralized foraging. Scalar trails have no direction, fixed ant order resolves pickup ties, and exact returns reinforce loops. Completed-trip averages omit unfinished trips. Finite food caps throughput. The held-out seed evaluation is complete. Next steps are to repeat across more layouts and separate resource saturation from population effects.
 
 ## Research background
 
