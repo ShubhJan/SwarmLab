@@ -1,8 +1,39 @@
-# SwarmLab Phase 3
+# SwarmLab · Decentralized ant foraging
 
 SwarmLab compares random walk, greedy pheromone and probabilistic pheromone search on the same grid. Each ant picks up one unit at a time and walks its recorded route backward to deliver it. The interactive Pygame viewer and the terminal commands use the same seeded engine.
 
 See the [Phase 3 report](PHASE3.md) for rendering, performance measurements and manual checks. The [Phase 2 report](PHASE2.md) covers the model equations, stability constraints and preliminary experiments.
+
+## Reproducible experiments · Phases 4 and 5
+
+The [research report](RESEARCH_REPORT.md) describes the experimental design, preliminary quick-mode results, statistical caveats and commands. SwarmLab is a research-inspired grid model of decentralized foraging. Its scope excludes paper replication and classical traveling-salesperson ACO.
+
+In CMD, use the existing Python 3.12 environment. These commands do not start a display.
+
+```cmd
+cd /d "D:\Projects\SwarmLab"
+".venv\Scripts\python.exe" -m experiments --mode quick --workers 4
+".venv\Scripts\python.exe" -m experiments --mode full --dry-run
+".venv\Scripts\python.exe" -m experiments --help
+```
+
+To start the larger **full** evaluation explicitly, run
+
+```cmd
+".venv\Scripts\python.exe" -m experiments --mode full --workers 4
+```
+
+Quick mode runs 87 unique cases. Full mode runs 255, including 30 shared evaluation seeds and five separate sensitivity seeds. A four-worker full run is estimated at about 10 minutes of simulation on the measured machine, subject to CPU load. Inspect the workload with `--dry-run` first. The default is one worker.
+
+Each mode writes into `results/quick/` or `results/full/`. The manifest records seeds, conditions, maps and a simulation source fingerprint. Completed cases are checkpointed separately. Repeat the same command to resume an interruption or regenerate tables and figures from existing checkpoints. Use a **new** `--output` directory to recompute timings or change the design. Run one writer per output directory. Generated data are ignored by Git.
+
+For example, the following custom run changes the step budgets, seeds, strategies and sampling interval.
+
+```cmd
+".venv\Scripts\python.exe" -m experiments --output results\pilot --steps 2000 --aux-steps 1000 --seeds 301 302 --sweep-seeds 401 402 --strategies random probabilistic --interval 100 --no-interaction --workers 2
+```
+
+The CLI also accepts `--ants`, `--populations`, `--environments`, `--alphas`, `--evaporations` and `--diffusions`. The optional fixed 3 × 3 interaction grid is enabled by default. The `--simulate-only` option writes checkpoints and skips analysis until you rerun without that flag. The original nine-case `benchmark.py` remains available.
 
 ## Launch the interactive viewer
 
@@ -88,6 +119,17 @@ Use `python main.py --help` inside the activated environment to list the options
 | `--epsilon` | `epsilon` | 0.1 | Positive background for probabilistic search |
 | `--exploration` | `exploration_probability` | 0.1 | Uniform exploration probability for greedy search, from 0 to 1 |
 
+### Windows CMD workaround for pytest permission errors
+
+If pytest reports `PermissionError` or `WinError 5` while creating temporary files or writing its cache, open **Command Prompt (CMD)** in the project root with the virtual environment active. The first command creates the parent folder if needed.
+
+```cmd
+if not exist .pytest_temp mkdir .pytest_temp
+python -m pytest -q --basetemp=.pytest_temp\_%RANDOM% -p no:cacheprovider
+```
+
+CMD expands `%RANDOM%` to a number. This gives pytest a local temporary subfolder and reduces the chance of reusing a folder owned by another account. Pytest clears an existing base directory before use, so reserve `.pytest_temp` for disposable test files. The cache option disables pytest's cache for this run only. All tests still run.
+
 ## Configure the map
 
 Coordinates are zero-based `(x, y)` pairs. The default 100 × 100 grid has a nest at `(50, 50)` and 100 units of food at each of `(25, 25)` and `(75, 75)`. Two vertical walls occupy `x = 40` for `y = 30…45` and `x = 60` for `y = 55…70`, including both endpoints.
@@ -160,6 +202,13 @@ The food balance is 38 + 24 + 138 = 200. This is one seeded scenario. Repeating 
 
 | File | Responsibility |
 | --- | --- |
+| `experiments/__main__.py` | Parses the experiment plan and starts Windows-safe workers and analysis. |
+| `experiments/design.py` | Defines maps, balanced seed blocks, factor levels and reusable controls. |
+| `experiments/runner.py` | Runs headless simulations, samples deliveries, checks food and resumes checkpoints. |
+| `experiments/analysis.py` | Exports run data, summary statistics and paired comparisons. |
+| `experiments/plots.py` | Generates high-resolution PNGs with Matplotlib's noninteractive backend. |
+| `tests/test_experiments.py` | Verifies experiment integrity, statistics, multiprocessing and exported files. |
+| `RESEARCH_REPORT.md` | Documents the protocol, preliminary findings and limitations. |
 | `visualize.py` | Launches the resizable desktop viewer. |
 | `visualization/session.py` | Manages playback, speed, draft settings and safe map resets. |
 | `visualization/app.py` | Routes input, schedules steps and measures display rates. |
