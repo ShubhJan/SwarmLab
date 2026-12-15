@@ -1,10 +1,61 @@
-# SwarmLab Phase 2
+# SwarmLab Phase 3
 
-SwarmLab compares random walk, greedy pheromone and probabilistic pheromone search on the same grid. Each ant picks up one unit at a time and walks its recorded route backward to deliver it. The simulation runs in the terminal. Random walk remains the default.
+SwarmLab compares random walk, greedy pheromone and probabilistic pheromone search on the same grid. Each ant picks up one unit at a time and walks its recorded route backward to deliver it. The interactive Pygame viewer and the terminal commands use the same seeded engine.
 
-See the [Phase 2 report](PHASE2.md) for the equations, stability constraints, update order, measured results and investigation of greedy stagnation.
+See the [Phase 3 report](PHASE3.md) for rendering, performance measurements and manual checks. The [Phase 2 report](PHASE2.md) covers the model equations, stability constraints and preliminary experiments.
 
-## Run on Windows
+## Launch the interactive viewer
+
+Open the project folder in VS Code. In a terminal with the existing virtual environment active, run
+
+```powershell
+python visualize.py
+```
+
+Without activation, use the environment's interpreter directly.
+
+```powershell
+Set-Location D:\Projects\SwarmLab
+.\.venv\Scripts\python.exe visualize.py
+.\.venv\Scripts\python.exe visualize.py --strategy greedy --ants 300 --seed 43 --speed 30 --paused
+```
+
+The viewer starts running probabilistic search with 100 ants, seed 42 and a target of 60 steps/s. The terminal default remains random walk. The map starts with no trails. On the default run, the first pickup is at step 276 and the first return deposit is at step 277. A completed run stops at 10,000 steps.
+
+### Playback and view controls
+
+| Shortcut | Action |
+| --- | --- |
+| Space | Pause or resume |
+| N | Advance exactly one step and pause |
+| R | Restart with the applied map, parameters and seed, paused at step zero |
+| Minus / plus | Decrease or increase the target speed from 1 to 480 steps/s |
+| H | Toggle the pheromone heatmap for trail strategies |
+| A | Toggle ants |
+| E | Pause and open Setup |
+
+The sidebar buttons perform the same actions. The header shows achieved steps/s and render FPS. The sidebar tracks the colony, food balance, average successful trip length and pheromone total and peak. A trip average of N/A means no ant has delivered food yet.
+
+Searching ants are pale blue and returning ants are amber. Green food markers show remaining units, empty rings mark depleted sources, the nest is cyan and walls are gray. Hover a cell to inspect its coordinates, local pheromone value (P) and ant count or food quantity. The logarithmic heatmap uses one fixed scale. Concentrations at or above 5 share the brightest colour. A random walk has no pheromone field.
+
+### Setup and map editing
+
+Setup previews the **initial** map and food quantities for a new run. Ants and trails are hidden while editing. Speed and visibility are live controls. Strategy, population, alpha, evaporation, diffusion, deposit and all map edits require a reset.
+
+| Shortcut or mouse action | Effect in Setup |
+| --- | --- |
+| 1 / 2 / 3 | Choose random, greedy or probabilistic search |
+| Click minus or plus, or scroll over a value | Adjust an enabled setting. Hold Shift for smaller increments |
+| O | Select Wall, then click or drag to paint obstacles |
+| F | Select Food, adjust Food per cell, then click to place or update a source |
+| X | Select Erase, then click or drag to remove walls or food |
+| Right-click or right-drag | Erase with any tool |
+| Enter | Apply the draft and reset to step zero, paused |
+| Esc | Discard the draft and restore the previous run and playback state |
+
+The editor protects the nest and prevents overlapping walls and food. Erase a conflicting object before replacing it. Draft edits cannot affect active return paths. After applying, press Space to run. Edits last for the current viewer session.
+
+## Run headless on Windows
 
 Open the SwarmLab folder in VS Code and select `.venv\Scripts\python.exe` as the Python interpreter. These PowerShell commands use the existing virtual environment directly.
 
@@ -109,6 +160,13 @@ The food balance is 38 + 24 + 138 = 200. This is one seeded scenario. Repeating 
 
 | File | Responsibility |
 | --- | --- |
+| `visualize.py` | Launches the resizable desktop viewer. |
+| `visualization/session.py` | Manages playback, speed, draft settings and safe map resets. |
+| `visualization/app.py` | Routes input, schedules steps and measures display rates. |
+| `visualization/board.py` | Renders the real field, map, ant sprites and food labels. |
+| `visualization/view.py` | Lays out the sidebar, controls, legend and cell information. |
+| `tests/test_visualization.py` | Checks playback, edits, headless rendering and seeded replay. |
+| `PHASE3.md` | Explains the viewer architecture and verification results. |
 | `main.py` | Reads command-line options, runs the colony and prints the measurements. |
 | `benchmark.py` | Runs each strategy and seed in sequence, verifies food balance and prints CSV rows. |
 | `simulation/__init__.py` | Marks the simulation folder as a Python package. |
