@@ -5,7 +5,6 @@
 Run `python visualize.py` from the project folder with the existing virtual environment active. The viewer opens a resizable window and starts probabilistic search with 100 ants, seed 42 and 60 requested steps per second. This default makes trail formation observable. The original terminal program still defaults to random walk.
 
 ```powershell
-Set-Location D:\Projects\SwarmLab
 .\.venv\Scripts\python.exe visualize.py
 .\.venv\Scripts\python.exe visualize.py --strategy greedy --ants 250 --speed 30 --seed 43 --paused
 .\.venv\Scripts\python.exe visualize.py --help

@@ -1,0 +1,30 @@
+{
+  "analysis_versions": {
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1"
+  },
+  "cap": 100.0,
+  "deposit": 1.0,
+  "epsilon": 0.1,
+  "exploration": 0.1,
+  "food_sources": [
+    [
+      25,
+      25,
+      100
+    ],
+    [
+      75,
+      75,
+      100
+    ]
+  ],
+  "height": 100,
+  "nest": [
+    50,
+    50
+  ],
+  "width": 100
+}

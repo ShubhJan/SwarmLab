@@ -1,10 +1,10 @@
 # Does local pheromone guidance improve food delivery?
 
-**SwarmLab · Phases 4 and 5 · Preliminary quick-mode results**
+**Preliminary evidence from the quick suite** · [Methods and setup](README.md) · [Individual runs](assets/quick/raw/runs.csv) · [Paired contrasts](assets/quick/summary/paired.csv)
 
 In five paired runs of 10,000 steps on the original obstacle map, probabilistic search delivered **74.4** food units per run, random walk **37.6** and greedy search **4.2**. Probabilistic search won all five comparisons with random walk. The result is promising on this map. The small seed count, a different outcome in the maze and finite food stocks limit generalization. **The full evaluation has not been run.**
 
-![Seed-level outcomes, means and intervals](results/quick/figures/01_comparison.png)
+![Seed-level outcomes, means and intervals](assets/quick/figures/01_comparison.png)
 
 ## Study design
 
@@ -75,14 +75,14 @@ For paired comparisons define $\Delta_s=Y_{s,\mathrm{strategy}}-Y_{s,\mathrm{ran
 | Greedy | 4.2 | 4 | 2.49 | 1.11 to 7.29 | 0.42 | 868.0 | 991.30 |
 | Probabilistic | 74.4 | 74 | 7.16 | 65.51 to 83.29 | 7.44 | 890.2 | 3,769.55 |
 
-| Compared with random | Mean difference | Paired bootstrap 95% interval | Relative change | Paired dᶻ | Wins / ties / losses |
+| Compared with random | Mean difference | Paired bootstrap 95% interval | Relative change | Paired $d_z$ | Wins / ties / losses |
 | --- | ---: | --- | ---: | ---: | --- |
 | Greedy | −33.4 | −39.8 to −27.4 | −88.8% | −4.07 | 0 / 0 / 5 |
 | Probabilistic | +36.8 | +32.0 to +41.6 | +97.9% | +5.73 | 5 / 0 / 0 |
 
-The intervals summarize the observed pairs. With only five differences all of the same sign, percentile resampling cannot produce the opposite sign. The exact two-sided sign test gives **p = 0.0625** for each contrast, the smallest attainable two-sided value with five non-tied pairs. Neither clears a 5% threshold on that test. The large standardized effects are sensitive to the small sample SD. A 30-seed evaluation is needed before relying on these estimates.
+The intervals summarize the observed pairs. With only five differences all of the same sign, percentile resampling cannot produce the opposite sign. The exact two-sided sign test gives **p = 0.0625** for each contrast, the smallest attainable two-sided value with five non-tied pairs. Neither clears a 5% threshold on that test. The sign test measures consistency of direction, while the bootstrap estimates uncertainty in the average magnitude under resampling of these five observations. Neither tells us how often a rare, high-yield recruitment event would arise on an unseen map. The large standardized effects are sensitive to the small sample SD. A 30-seed evaluation is needed before relying on these estimates.
 
-![Cumulative deliveries](results/quick/figures/02_cumulative.png)
+![Cumulative deliveries](assets/quick/figures/02_cumulative.png)
 
 ### Why greedy search stalled
 
@@ -94,9 +94,9 @@ Mean first discovery was 458.8 steps in every strategy. The difference emerged a
 | Greedy | 96.63% | 6.0 | 82.4 | 195.8 | 0.0 |
 | Probabilistic | 70.21% | 96.0 | 14.4 | 96.8 | 28.8 |
 
-Greedy final peaks ranged from about $7.9\times10^{-43}$ to $1.0\times10^{-40}$. Even these tiny differences still rank neighbours. A local maximum can attract ants back on the next move. Repeated visits in a carrier's recorded route can also reinforce loops. Probabilistic search retains exploration as levels fade toward zero. The observations support a stagnation explanation but do not isolate the causal contributions of retracing, diffusion and reinforcement. The earlier [zero-deposit control](PHASE2.md) offers supporting evidence from a separate seed.
+Greedy final peaks ranged from about $7.9\times10^{-43}$ to $1.0\times10^{-40}$. Even these tiny differences still rank neighbours. A local maximum can attract ants back on the next move. Repeated visits in a carrier's recorded route can also reinforce loops. Probabilistic search retains exploration as levels fade toward zero. With a unique maximum among eight neighbours, a greedy ant selects it with probability 0.9 + 0.1/8 = 0.9125, whether the peak is strong or almost zero. By contrast, when all concentrations are tiny compared with epsilon, the probabilistic weights approach equality. The observations support a stagnation explanation but do not isolate the causal contributions of retracing, diffusion and reinforcement. The earlier [zero-deposit control](PHASE2.md) offers supporting evidence from a separate seed.
 
-![End-of-run path diagnostics](results/quick/figures/10_stagnation.png)
+![End-of-run path diagnostics](assets/quick/figures/10_stagnation.png)
 
 ## Secondary experiments
 
@@ -116,8 +116,8 @@ At 500 ants, both probabilistic runs exhausted the sources. They delivered 190 a
 
 In the 100-ant population panel, mean steps/s were 2,482 random, 1,195 greedy and 1,067 probabilistic. At 500 they fell to 502, 265 and 235. The observed runs use concurrent workers. Timing is machine dependent.
 
-![Population](results/quick/figures/03_population.png)
-![Cost](results/quick/figures/09_performance.png)
+![Population](assets/quick/figures/03_population.png)
+![Cost](assets/quick/figures/09_performance.png)
 
 ### One-factor sweeps and interaction
 
@@ -129,9 +129,9 @@ In the 100-ant population panel, mean steps/s were 2,482 random, 1,195 greedy an
 
 The default control averaged 19. At alpha 2, reducing evaporation from 0.01 to 0.001 changed mean delivery from 9 to 23. At alpha 0.5 the same change moved the mean from 18 to 18.5. This suggests a possible interaction worth checking on additional sensitivity seeds. The 3 × 3 grid does not establish an optimum.
 
-[Alpha](results/quick/figures/04_alpha.png) · [Evaporation](results/quick/figures/05_evaporation.png) · [Diffusion](results/quick/figures/06_diffusion.png)
+[Alpha](assets/quick/figures/04_alpha.png) · [Evaporation](assets/quick/figures/05_evaporation.png) · [Diffusion](assets/quick/figures/06_diffusion.png)
 
-![Interaction](results/quick/figures/07_interaction.png)
+![Interaction](assets/quick/figures/07_interaction.png)
 
 ### Robustness depends on the map and seed
 
@@ -143,9 +143,9 @@ Each entry shows deliveries for seeds **101 / 102** in that order.
 | Original obstacles | 9 / 9 | 4 / 1 | 7 / 22 |
 | Maze | 3 / 5 | 89 / 1 | 5 / 3 |
 
-On the maze, greedy's mean of 45 hides extreme variation. On seed 101 the colony delivered 65 units between steps 2,000 and 2,250, then none through step 3,000. Seed 102 delivered only one unit. Both runs finished on eight occupied cells. A late snapshot of clustering alone cannot tell whether a colony found a productive trail earlier. Probabilistic and random walk both averaged 4 in this maze. The primary ordering did not hold uniformly.
+On the maze, greedy's mean of 45 hides extreme variation. On seed 101 the colony delivered 65 units between steps 2,000 and 2,250, then none through step 3,000. Seed 102 delivered only one unit. Both runs finished on eight occupied cells. A late snapshot of clustering alone cannot tell whether a colony found a productive trail earlier. Probabilistic and random walk both averaged 4 in this maze. The primary ordering did not hold uniformly. Within the original obstacle map, probabilistic also trailed random at 3,000 steps on seed 101 (7 versus 9) before overtaking it at 10,000 (74 versus 34). The horizon is part of the comparison.
 
-![Environment](results/quick/figures/08_environment.png)
+![Environment](assets/quick/figures/08_environment.png)
 
 ## Validity limits
 
@@ -157,16 +157,15 @@ On the maze, greedy's mean of 45 hides extreme variation. On seed 101 the colony
 
 ## Reproduce and audit
 
-From Windows CMD with the existing Python 3.12 virtual environment, run
+After [installing the dependencies](README.md), run these commands from the repository root in Windows CMD.
 
 ```cmd
-cd /d "D:\Projects\SwarmLab"
 ".venv\Scripts\python.exe" -m pytest -q -W error
 ".venv\Scripts\python.exe" -m experiments --mode quick --workers 4
 ".venv\Scripts\python.exe" -m experiments --mode full --dry-run
 ```
 
-The same command resumes saved cases and rebuilds the CSV and plots. For independent timing or a clean replay, append `--output results\quick-replay` using an unused directory. To launch the larger held-out suite explicitly, run
+The archived [quick snapshot](assets/quick/) is a reference dataset. On a fresh clone, the quick command runs the simulations and writes local checkpoints under `results/quick/`. Repeat that command with the same configuration to regenerate all CSVs and plots from the checkpoints. They are deliberately separate from the archived data. Use one writer per directory. For independent timing or a clean replay, append `--output results\quick-replay` using an unused directory. To launch the larger held-out suite explicitly, run
 
 ```cmd
 ".venv\Scripts\python.exe" -m experiments --mode full --workers 4
@@ -176,8 +175,16 @@ The quick simulation phase took **83.57 seconds** using four spawned workers for
 
 ### Generated artifacts and verification
 
-- [Run manifest](results/quick/manifest.json) and [settings](results/quick/settings.json) describe the exact cases, obstacles, fixed parameters and software. Quick and full outputs are separate. A changed simulation source fingerprint, design or interval requires a new directory.
-- [Runs](results/quick/raw/runs.csv) contains 87 unique simulations. Join the 1,551 [cumulative observations](results/quick/raw/cumulative.csv) by `case_id`. The pipe-separated `studies` field records every use of a shared simulation.
-- [Metric summaries](results/quick/summary/statistics.csv) has 980 rows. [Curve summaries](results/quick/summary/curves.csv) has 721 rows. [Paired contrasts](results/quick/summary/paired.csv) has 18 rows. Ten 300-dpi figures are in [figures](results/quick/figures/).
+- [Run manifest](assets/quick/manifest.json) and [settings](assets/quick/settings.json) describe the exact cases, obstacles, fixed parameters and software. Quick and full outputs are separate. A changed simulation source fingerprint, design or interval requires a new directory.
+- [Runs](assets/quick/raw/runs.csv) contains 87 unique simulations. Join the 1,551 [cumulative observations](assets/quick/raw/cumulative.csv) by `case_id`. The pipe-separated `studies` field records every use of a shared simulation.
+- [Metric summaries](assets/quick/summary/statistics.csv) has 980 rows. [Curve summaries](assets/quick/summary/curves.csv) has 721 rows. [Paired contrasts](assets/quick/summary/paired.csv) has 18 rows. Ten 300-dpi figures are in [figures](assets/quick/figures/).
 - All 116 tests passed with warnings promoted to errors. Checks included the original 103 tests, seed matching, missing events, analytic confidence intervals, percentage calculations, Windows spawn equivalence, checkpoint recovery and headless plot export.
 - An independent read-back checked all quick CSV counts, food balances, cumulative endpoints, means, medians, SDs, paired differences and percentage changes. All PNGs decoded and were visually inspected together. A second export reused all 87 checkpoints. The legacy nine-case smoke benchmark reproduced its non-timing results. The original CLI and a 15-frame dummy Pygame launch completed successfully.
+
+## Research context
+
+The first two sources motivate indirect communication and local reinforcement. The specific maps, movement rules, exact return paths and parameters are modeling choices in SwarmLab. Efron provides the statistical background for the resampling procedure. All numerical outcomes above come from SwarmLab.
+
+- G. Theraulaz and E. Bonabeau (1999). [A Brief History of Stigmergy](https://pubmed.ncbi.nlm.nih.gov/10633572/). *Artificial Life*. Background on indirect coordination through the environment.
+- J.-L. Deneubourg, S. Aron, S. Goss and J. M. Pasteels (1990). [The self-organizing exploratory pattern of the Argentine ant](https://link.springer.com/article/10.1007/BF01417909). *Journal of Insect Behavior*. Biological motivation for trail feedback.
+- B. Efron (1979). [Bootstrap Methods: Another Look at the Jackknife](https://doi.org/10.1214/aos/1176344552). *The Annals of Statistics*. Background on resampling.

@@ -57,7 +57,7 @@ Disabling the cap removes the upper bound. Each open edge transfers a fraction $
 
 ## Reproduce the experiments
 
-From PowerShell in `D:\Projects\SwarmLab`, using the existing Python 3.12.10 environment with NumPy 2.5.5 and pytest 9.2.0, run
+From PowerShell in the repository root, after the [installation steps](README.md), run
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
